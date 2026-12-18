@@ -104,6 +104,8 @@ void ssd1306_display(ssd1306_context_t *cxt);
 void ssd1306_display_on(ssd1306_context_t *cxt);
 void ssd1306_display_off(ssd1306_context_t *cxt);
 
+void ssd1306_cmd(ssd1306_context_t *cxt, unsigned char cmd);
+
 ushort ssd1306_string_width(char *text, ushort text_length);
 void ssd1306_txt(ssd1306_context_t* cxt, int x, int y, char *text);
 

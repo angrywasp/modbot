@@ -10,7 +10,11 @@ const false = 0
 
 env("PATH", fmt("{0};{1}/bin", env("PATH"), gcc))
 
-const dir = env("BSI_SOURCE_DIR")
+var dir = env("MODBOT_FRAMEWORK_DIR")
+
+if strlen(dir) == 0 then
+    dir = env("BSI_SOURCE_DIR")
+endif
 
 const includes = [
     gcc + "/include/Utility/libsimpletools",
@@ -56,7 +60,7 @@ next h - 1
 
 loop i = 0 to < libCount
     const lib = libs[i]
-    obj = fmt("{0} build/{1}.o", obj, lib)
+    obj = fmt("{0} {1}/build/{2}.o", obj, dir, lib)
 next i + 1
 
 func clean() global
@@ -71,13 +75,13 @@ func buildFramework() global
     loop i = 0 to < libCount
         const lib = libs[i]
         print "Building library " + lib
-        exec("propeller-elf-gcc", fmt("{0} -lm -{1} -m{2} -Wall -m32bit-doubles -fno-exceptions -std=c99 -c {3}/src/lib/{4}.c -o ./build/{4}.o {5}", includeDirectories, optimization, mode, dir, lib, defines))
+        exec("propeller-elf-gcc", fmt("{0} -lm -{1} -m{2} -Wall -m32bit-doubles -fno-exceptions -std=c99 -c {3}/src/lib/{4}.c -o {3}/build/{4}.o {5}", includeDirectories, optimization, mode, dir, lib, defines))
     next i + 1
 end
 
 func build(string prog) global
     print "Building Program " + prog
-    exec("propeller-elf-gcc", fmt("{0} -lm -{1} -m{2} -Wall -m32bit-doubles -fno-exceptions -std=c99 {3} src/{4}.c {5} -o ./build/{4}.elf {6}", includeDirectories, optimization, mode, obj, prog, includeLibs, defines))
+    exec("propeller-elf-gcc", fmt("{0} -lm -{1} -m{2} -Wall -m32bit-doubles -fno-exceptions -std=c99 {3} src/{4}.c {5} -o build/{4}.elf {6}", includeDirectories, optimization, mode, obj, prog, includeLibs, defines))
     exec("propeller-load", fmt("{0} -s build/{1}.elf", board, prog))
 end
 

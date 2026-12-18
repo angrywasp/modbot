@@ -294,6 +294,11 @@ void ssd1306_display_off(ssd1306_context_t *cxt)
     _ssd1306_send_cmd(cxt, SSD1306_DISPLAYOFF);
 }
 
+void ssd1306_cmd(ssd1306_context_t *cxt, unsigned char cmd)
+{
+    _ssd1306_send_cmd(cxt, cmd);
+}
+
 ushort ssd1306_string_width(char *text, ushort text_length)
 {
     byte first_char = font_data[FIRST_CHAR_POS];
