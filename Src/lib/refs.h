@@ -4,7 +4,7 @@
 #include "simpletools.h"
 
 #define bool char
-#define sbyte char
+#define sbyte signed char
 #define byte unsigned char
 #define ushort unsigned short
 #define uint unsigned int
