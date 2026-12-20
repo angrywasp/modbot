@@ -2,7 +2,7 @@ const mode = "cmm"
 const optimization = "O2"
 
 const board = "-D loader=rom -D clkfreq=96000000 -D clkmode=xtal1+pll16x"
-const defines = "-D ADC_EN -D SSD1306_FONT_ORBITRON"
+const defines = "-D ADC_EN -D SSD1306_FONT_DEJAVU"
 const gcc = env("PROPGCC")
 
 const true = 1
