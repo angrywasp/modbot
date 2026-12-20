@@ -1,6 +1,7 @@
 #include "simpletools.h"
 #include "servo.h"
 
+#include "./lib/drivers/AD7812.h"
 #include "./lib/modules/MCU.h"
 #include "./lib/IO.h"
 #include "./lib/refs.h"
@@ -14,12 +15,12 @@ long map(long x, long in_min, long in_max, long out_min, long out_max) {
 
 int main()
 {
-    mcu_context_t *cxt = mcu_init();
+    ad7812_context_t *adc = adc_init();
 
     pause(1000);
 
-    vr_x = io_add_adc_binding(cxt->adc, ad7812_A7, "X %d\n");
-    vr_y = io_add_adc_binding(cxt->adc, ad7812_A8, "Y %d\n");
+    vr_x = io_add_adc_binding(adc, ad7812_A7, "X %d\n");
+    vr_y = io_add_adc_binding(adc, ad7812_A8, "Y %d\n");
 
     while (true)
     {

@@ -6,7 +6,7 @@
 #include "./lib/serial_buffer.h"
 #include "./lib/refs.h"
 
-mcu_context_t *mcu;
+ad7812_context_t *adc;
 psu_context_t * psu;
 
 unsigned int cog_io_stack[40 + 25];
@@ -15,12 +15,12 @@ volatile int v;
 
 void cog_io(void *par)
 {
-    mcu = mcu_init();
+    adc = adc_init();
 
     while (true)
     {
         pause(1000);
-        v = ad7812_read(mcu->adc, ad7812_A8) >> 2;
+        v = ad7812_read(adc, ad7812_A8) >> 2;
     }
 }
 
