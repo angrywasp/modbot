@@ -153,7 +153,9 @@ byte nrf_set_shockburst(volatile nrf_context_t* cxt, bool on);
 byte nrf_set_transmitter_power(volatile nrf_context_t* cxt, sbyte dB);
 byte nrf_set_data_rate(volatile nrf_context_t* cxt, byte rate);
 byte nrf_set_payload_width(volatile nrf_context_t* cxt, byte pipe, byte width);
+void nrf_read_rx_pipe_address(volatile nrf_context_t* cxt, byte pipe, byte* address);
 byte nrf_write_rx_pipe_address(volatile nrf_context_t* cxt, byte pipe, byte* address);
+void nrf_read_tx_pipe_address(volatile nrf_context_t* cxt, byte* address);
 byte nrf_write_tx_pipe_address(volatile nrf_context_t* cxt, byte* address);
 byte nrf_flush_rx(volatile nrf_context_t* cxt);
 byte nrf_flush_tx(volatile nrf_context_t* cxt);
@@ -175,5 +177,6 @@ void nrf_transmit(volatile nrf_context_t* cxt, byte* data, byte count);
 void nrf_receive(volatile nrf_context_t* cxt, byte* data, byte count);
 
 byte nrf_read_payload_width(volatile nrf_context_t* cxt);
+bool nrf_carrier_detected(volatile nrf_context_t* cxt);
 
 #endif

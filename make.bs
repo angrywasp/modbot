@@ -99,23 +99,31 @@ func run(string prog)
     exec("proptool", fmt("--port {0} --target RAM --program build/{1}.binary --listen", port, prog))
 end
 
+func listen()
+    findPort()
+    var port = env("PORT")
+    exec("proptool", fmt("--port {0} --listen", port))
+end
+
 func check(string port)
     exec("proptool", "--check --port " + port)
 end
 
 func findPort()
-    print "Finding ports..."
-    rem | execute the powershell command and return the poutput into an envvar PORTS
-    exec("powershell" "-NoProfile -Command \"[System.IO.Ports.SerialPort]::getportnames()\"", "PORTS")
-    var count = split(trim(env("PORTS"), "\r\n"), "\r\n", "ports")
-    
-    loop i = 0 to < count
-        rem | exec proptool and send output into the void
-        var ok = exec("proptool", "--check --port " + ports[i], "REDIRECT_NULL")
-        if ok then
-            env("PORT", ports[i])
-            print "Found port " + env("PORT")
-        endif
-    next i + 1
-    print "Done."
+    if strlen(env("PORT")) == 0 then
+        print "Finding ports..."
+        rem | execute the powershell command and return the poutput into an envvar PORTS
+        exec("powershell" "-NoProfile -Command \"[System.IO.Ports.SerialPort]::getportnames()\"", "PORTS")
+        var count = split(trim(env("PORTS"), "\r\n"), "\r\n", "ports")
+        
+        loop i = 0 to < count
+            rem | exec proptool and send output into the void
+            var ok = exec("proptool", "--check --port " + ports[i], "REDIRECT_NULL")
+            if ok then
+                env("PORT", ports[i])
+                print "Found port " + env("PORT")
+            endif
+        next i + 1
+        print "Done."
+    endif
 end

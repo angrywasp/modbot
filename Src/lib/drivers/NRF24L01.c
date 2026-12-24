@@ -48,7 +48,7 @@ static byte _spi_transfer(volatile nrf_context_t* cxt, byte value)
         lo(cxt->clk);
     }
 
-    usleep(100);
+    usleep(2);
 
     return rx;
 }
@@ -103,12 +103,14 @@ nrf_context_t* nrf_init(int mosi, int miso, int clk, int cs, int ce)
 
     lo(mosi);
     lo(ce);
+    hi(cs);
     lo(clk);
 
     dir_out(mosi);
     dir_in(miso);
     dir_out(clk);
     dir_out(ce);
+    dir_out(cs);
 
     cxt->mosi = mosi;
     cxt->miso = miso;
@@ -139,7 +141,7 @@ byte nrf_set_power_radio(volatile nrf_context_t* cxt, bool on)
     if (on)
         value |= 0b00000010;
     else
-        value &= !0b00000010;
+        value &= ~0b00000010;
 
     _nrf_W_REGISTER_byte(cxt, nrf_CONFIG, value);
     return _nrf_R_REGISTER_byte(cxt, nrf_CONFIG);
@@ -170,7 +172,7 @@ byte nrf_set_shockburst(volatile nrf_context_t* cxt, bool on)
     if (on)
         value |= 0b00111111;
     else
-        value &= !0b00111111;
+        value &= ~0b00111111;
 
     _nrf_W_REGISTER_byte(cxt, nrf_EN_AA, value);
     return _nrf_R_REGISTER_byte(cxt, nrf_EN_AA);
@@ -178,7 +180,7 @@ byte nrf_set_shockburst(volatile nrf_context_t* cxt, bool on)
 
 byte nrf_set_transmitter_power(volatile nrf_context_t* cxt, sbyte dB)
 {
-    byte value = _nrf_R_REGISTER_byte(cxt, nrf_RF_SETUP) & !0b00000110;
+    byte value = _nrf_R_REGISTER_byte(cxt, nrf_RF_SETUP) & ~0b00000110;
 
     switch (dB)
     {
@@ -203,7 +205,7 @@ byte nrf_set_transmitter_power(volatile nrf_context_t* cxt, sbyte dB)
 //1 = 2MB/s, 0 = 1MB/s
 byte nrf_set_data_rate(volatile nrf_context_t* cxt, byte rate)
 {
-    byte value = _nrf_R_REGISTER_byte(cxt, nrf_RF_SETUP) & !0b00001000;
+    byte value = _nrf_R_REGISTER_byte(cxt, nrf_RF_SETUP) & ~0b00001000;
 
     _nrf_W_REGISTER_byte(cxt, nrf_RF_SETUP, value |= (rate & 1) << 3);
     return _nrf_R_REGISTER_byte(cxt, nrf_RF_SETUP);
@@ -215,22 +217,29 @@ byte nrf_set_payload_width(volatile nrf_context_t* cxt, byte pipe, byte width)
     return _nrf_R_REGISTER_byte(cxt, nrf_RX_PW_P0 + pipe);
 }
 
+void nrf_read_rx_pipe_address(volatile nrf_context_t* cxt, byte pipe, byte* address)
+{
+    byte addr_width = (_nrf_R_REGISTER_byte(cxt, nrf_SETUP_AW) & 0x03) + 2;
+    _nrf_R_REGISTER_data(cxt, nrf_RX_ADDR_P0 + pipe, address, addr_width);
+}
+
 byte nrf_write_rx_pipe_address(volatile nrf_context_t* cxt, byte pipe, byte* address)
 {
-    byte addr_width = _nrf_R_REGISTER_byte(cxt, nrf_SETUP_AW);
+    byte addr_width = (_nrf_R_REGISTER_byte(cxt, nrf_SETUP_AW) & 0x03) + 2;
 
     _nrf_W_REGISTER_data(cxt, nrf_RX_ADDR_P0 + pipe, address, addr_width);
     return addr_width;
 }
 
-/*
-Write the unique address to be used by the tx radio                      
-address width is set to 3-5 bytes in SETUP_AW, use this value                                                                                                                                                                
-when using auto-ACK, this address should be the same as Pipe0 rx address
-*/
+void nrf_read_tx_pipe_address(volatile nrf_context_t* cxt, byte* address)
+{
+    byte addr_width = (_nrf_R_REGISTER_byte(cxt, nrf_SETUP_AW) & 0x03) + 2;
+    _nrf_R_REGISTER_data(cxt, nrf_TX_ADDR, address, addr_width);
+}
+
 byte nrf_write_tx_pipe_address(volatile nrf_context_t* cxt, byte* address)
 {
-    byte addr_width = _nrf_R_REGISTER_byte(cxt, nrf_SETUP_AW);
+    byte addr_width = (_nrf_R_REGISTER_byte(cxt, nrf_SETUP_AW) & 0x03) + 2;
 
     _nrf_W_REGISTER_data(cxt, nrf_TX_ADDR, address, addr_width);
     return addr_width;
@@ -340,4 +349,9 @@ bool nrf_fifo_status_tx_full(volatile nrf_context_t* cxt)
 byte nrf_read_payload_width(volatile nrf_context_t* cxt)
 {
     return _nrf_R_REGISTER_byte(cxt, 0b01100000);
+}
+
+bool nrf_carrier_detected(volatile nrf_context_t* cxt)
+{
+    return _nrf_R_REGISTER_byte(cxt, nrf_CD) & 0x01;
 }

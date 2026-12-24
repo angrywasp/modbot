@@ -1,12 +1,9 @@
 #include "simpletools.h"
 
 #include "./Src/lib/refs.h"
-#include "./Src/lib/modules/MCU.h"
 
 int main()
 {
-    mcu_context_t *cxt = mcu_init();
-
     pause(1000);
     printf("Starting...\n");
     pause(1000);
